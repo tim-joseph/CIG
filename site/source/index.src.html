@@ -80,6 +80,11 @@ b.life,b.cig{font-weight:700}
 .nm.p2e{color:var(--life-ink)}.nm.cig{color:var(--cig-ink)}
 .panes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pane{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#ebe6de}
+#explorers{position:relative}
+.runs{cursor:pointer}
+.runs.paused .pane:first-child::after{content:"";position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgb(20 26 34 / .6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5l9 5.5-9 5.5z' fill='%23fff'/%3E%3C/svg%3E") center/26px no-repeat}
+.vh:not(:focus){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#toggle:focus{position:absolute;z-index:2;top:0;left:max(4vw,16px)}
 .pane video,.pane canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pane .tag{position:absolute;left:8px;top:8px;font:600 12.5px/1 var(--body);color:#141a22;background:rgb(255 255 255 / .86);padding:5px 7px;border-radius:6px}
 .figcap{font-size:15px;line-height:1.5;color:var(--ink-2);margin:14px 0 0}
@@ -213,6 +218,7 @@ body{font-size:16px}
 
 <section class="teaser" aria-label="Three explorers in AntMaze">
   <div class="wide" id="explorers">
+    <button class="btn sm vh" id="toggle" type="button">Play playback</button>
     <div class="runs">
       <figure class="run full" data-run="exact">
         <header><span class="ico" data-ico="full" aria-hidden="true"></span><span><b class="nm">Full Gaussian</b><span class="rd">CIG without its trace reduction</span></span></header>
@@ -483,7 +489,9 @@ if (D) {
 
   const st = { g: G - 1, playing: false, last: 0, wait: 0 };
   const END_HOLD = 3000; /* ms on the end of training before the loop starts again */
-  let visible = false, again = 0;
+  const auto = !reduced && 'IntersectionObserver' in window;
+  const box = $('#explorers .runs'), toggle = $('#toggle');
+  let visible = false, again = 0, userPaused = false;
   const segOf = g => Math.min(NK - 1, Math.floor(g / N));
   const stepAt = g => { const k = segOf(g), w = g - k * N, a = k ? SN[k - 1] : 0; return a + (SN[k] - a) * w / (N - 1); };
   const timeOf = g => (Math.min(Math.floor(g / EVERY), Math.floor((G - 1) / EVERY)) + 0.5) / FPS;
@@ -523,26 +531,40 @@ if (D) {
     }
     st.wait = 2;
     st.g += dt * FPS * SPEED;
-    if (st.g >= G - 1) { st.g = G - 1; st.playing = false; render(true); hold(); again = setTimeout(() => { if (visible) play(); }, END_HOLD); return; }
+    if (st.g >= G - 1) { st.g = G - 1; st.playing = false; render(true); hold(); if (auto) again = setTimeout(() => { again = 0; if (visible) play(); }, END_HOLD); ui(); return; }
     render(); runs.forEach(follow);
     requestAnimationFrame(tick);
   }
+  function stopLoop() { clearTimeout(again); again = 0; }
   function play() {
-    clearTimeout(again);
+    stopLoop(); userPaused = false;
     if (st.g >= G - 1) st.g = 0;
     st.playing = true; st.wait = 0; st.last = performance.now();
     render(true); runs.forEach(p => cue(p, timeOf(st.g)));
-    requestAnimationFrame(tick);
+    requestAnimationFrame(tick); ui();
   }
-  function pause() { clearTimeout(again); st.playing = false; st.g = Math.min(Math.ceil(st.g / EVERY) * EVERY, G - 1); render(true); hold(); }
+  function pause() { stopLoop(); st.playing = false; st.g = Math.min(Math.ceil(st.g / EVERY) * EVERY, G - 1); render(true); hold(); ui(); }
+  /* a click on the explorers pauses them, or resumes them; the hidden button does the same for keyboards and screen readers */
+  function flip() {
+    if (st.playing) { pause(); userPaused = true; }
+    else if (again) { stopLoop(); userPaused = true; }
+    else play();
+    ui();
+  }
+  function ui() {
+    box.classList.toggle('paused', !st.playing && (userPaused || !auto));
+    toggle.textContent = (st.playing || again ? 'Pause' : 'Play') + ' playback';
+  }
+  box.addEventListener('click', flip);
+  toggle.addEventListener('click', flip);
   /* the end of training at load; once the figure is on screen, training plays from the start and loops, holding
-     the end of training for a moment each time; it pauses while the figure is off screen */
-  render(true); hold();
+     the end of training for a moment each time; it pauses while the figure is off screen, and stays paused after a click */
+  render(true); hold(); ui();
   if (!reduced && 'IntersectionObserver' in window) {
     const seen = new IntersectionObserver(es => {
       es.forEach(e => {
         visible = e.isIntersecting;
-        if (visible && !st.playing) play();
+        if (visible && !st.playing && !userPaused) play();
         else if (!visible && st.playing) pause();
       });
     }, { threshold: 0.35 });
