@@ -82,16 +82,6 @@ b.life,b.cig{font-weight:700}
 .pane{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#ebe6de}
 .pane video,.pane canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pane .tag{position:absolute;left:8px;top:8px;font:600 12.5px/1 var(--body);color:#141a22;background:rgb(255 255 255 / .86);padding:5px 7px;border-radius:6px}
-.ctl{display:flex;align-items:center;gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
-.ctl .btn{min-width:112px;justify-content:center}
-.ctl input{flex:1}
-.ctl output{font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:12.5em;text-align:right}
-input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent;cursor:pointer;--p:0%}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--ink) var(--p),var(--rule-2) var(--p))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--rule-2)}
-input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
 .figcap{font-size:15px;line-height:1.5;color:var(--ink-2);margin:14px 0 0}
 .teaser .figcap{text-align:center;max-width:78ch;margin-inline:auto}
 .key{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -192,7 +182,6 @@ footer p{margin:0;font-size:14px;color:var(--ink-3)}
 @media(max-width:600px){
 body{font-size:16px}
 .runs{grid-template-columns:minmax(0,1fr);gap:26px}
-.ctl{flex-wrap:wrap;gap:8px 14px}.ctl input{order:3;flex-basis:100%}.ctl output{min-width:0;margin-left:auto}
 .strip{grid-template-columns:repeat(3,minmax(0,1fr))}
 .eqrow{font-size:15px;row-gap:8px}.eqrow small{font-size:12px}.eqwrap{overflow-x:visible}
 .bars{gap:5px}
@@ -238,12 +227,7 @@ body{font-size:16px}
         <div class="panes"><div class="pane"><video muted playsinline preload="auto" aria-label="CIG: what the ant observes, one rollout per checkpoint"></video><span class="tag">observation</span></div><div class="pane"><canvas width="512" height="512" role="img" aria-label="CIG: occupancy, where in the maze training has been"></canvas><span class="tag">occupancy</span></div></div>
       </figure>
     </div>
-    <div class="ctl">
-      <button class="btn" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-ico" d="M8 5l11 7-11 7z"/></svg><span id="play-txt">Play</span></button>
-      <input type="range" id="scrub" min="0" max="10009" step="1" value="10009" aria-label="Training progress">
-      <output id="stepout" for="scrub">2.50M of 2.5M steps</output>
-    </div>
-    <p class="figcap">Visual AntMaze, 2.5M steps without any task reward. Same world model, same ensemble: only the exploration reward differs. <span class="key"><i style="background:linear-gradient(90deg,#5c6675 50%,#004aa3 50%)"></i>where training has been (CIG’s in blue)</span> · <span class="key"><i style="background:#e4572e"></i>one rollout per checkpoint</span></p>
+    <p class="figcap">Visual AntMaze, 2.5M steps without any task reward. Same world model, same ensemble: only the exploration reward differs.</p>
   </div>
 </section>
 
@@ -497,11 +481,12 @@ if (D) {
     return p;
   });
 
-  const st = { g: G - 1, playing: false, last: 0, wait: 0, started: false };
+  const st = { g: G - 1, playing: false, last: 0, wait: 0 };
+  const END_HOLD = 3000; /* ms on the end of training before the loop starts again */
+  let visible = false, again = 0;
   const segOf = g => Math.min(NK - 1, Math.floor(g / N));
   const stepAt = g => { const k = segOf(g), w = g - k * N, a = k ? SN[k - 1] : 0; return a + (SN[k] - a) * w / (N - 1); };
   const timeOf = g => (Math.min(Math.floor(g / EVERY), Math.floor((G - 1) / EVERY)) + 0.5) / FPS;
-  const btn = $('#play'), ico = $('#play-ico'), txt = $('#play-txt'), scrub = $('#scrub'), out = $('#stepout');
 
   let drawn = -1;
   function render(force) {
@@ -513,8 +498,6 @@ if (D) {
       if (key !== p.bgKey) { p.map.to(key); p.map.bg(p.b2); p.bgKey = key; }
       p.c2.setTransform(1, 0, 0, 1, 0, 0); p.c2.drawImage(p.bg, 0, 0); p.map.path(p.c2, k, t);
     });
-    scrub.value = g; scrub.style.setProperty('--p', (100 * g / (G - 1)).toFixed(2) + '%');
-    out.textContent = (s / 1e6).toFixed(2) + 'M of 2.5M steps';
   }
   function cue(p, time) {
     if (p.dead) return;
@@ -532,12 +515,6 @@ if (D) {
     if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
   }
   function hold() { runs.forEach(p => { p.v.pause(); p.v.playbackRate = 1; cue(p, timeOf(st.g)); }); }
-  function ui() {
-    const end = st.g >= G - 1;
-    ico.setAttribute('d', st.playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : end ? 'M5 12a7 7 0 1 0 2-4.9M5 4v4h4' : 'M8 5l11 7-11 7z');
-    txt.textContent = st.playing ? 'Pause' : end ? 'Replay' : 'Play';
-    btn.setAttribute('aria-label', txt.textContent + ' training');
-  }
   function tick(now) {
     if (!st.playing) return;
     const dt = Math.min(0.1, (now - st.last) / 1000); st.last = now;
@@ -546,31 +523,27 @@ if (D) {
     }
     st.wait = 2;
     st.g += dt * FPS * SPEED;
-    if (st.g >= G - 1) { st.g = G - 1; st.playing = false; render(true); hold(); ui(); return; }
+    if (st.g >= G - 1) { st.g = G - 1; st.playing = false; render(true); hold(); again = setTimeout(() => { if (visible) play(); }, END_HOLD); return; }
     render(); runs.forEach(follow);
     requestAnimationFrame(tick);
   }
   function play() {
+    clearTimeout(again);
     if (st.g >= G - 1) st.g = 0;
-    st.playing = true; st.started = true; st.wait = 0; st.last = performance.now();
+    st.playing = true; st.wait = 0; st.last = performance.now();
     render(true); runs.forEach(p => cue(p, timeOf(st.g)));
-    requestAnimationFrame(tick); ui();
+    requestAnimationFrame(tick);
   }
-  function pause() { st.playing = false; st.g = Math.min(Math.ceil(st.g / EVERY) * EVERY, G - 1); render(true); hold(); ui(); }
-  btn.addEventListener('click', () => { st.playing ? pause() : play(); });
-  scrub.addEventListener('input', () => {
-    st.g = +scrub.value; st.started = true;
-    render(true);
-    if (st.playing) { st.wait = 0; runs.forEach(follow); } else hold();
-    ui();
-  });
-  /* the end of training at load; training plays from the start once the figure is on screen */
-  render(true); hold(); ui();
+  function pause() { clearTimeout(again); st.playing = false; st.g = Math.min(Math.ceil(st.g / EVERY) * EVERY, G - 1); render(true); hold(); }
+  /* the end of training at load; once the figure is on screen, training plays from the start and loops, holding
+     the end of training for a moment each time; it pauses while the figure is off screen */
+  render(true); hold();
   if (!reduced && 'IntersectionObserver' in window) {
     const seen = new IntersectionObserver(es => {
       es.forEach(e => {
-        if (e.isIntersecting && !st.started) play();
-        else if (!e.isIntersecting && st.playing) pause();
+        visible = e.isIntersecting;
+        if (visible && !st.playing) play();
+        else if (!visible && st.playing) pause();
       });
     }, { threshold: 0.35 });
     seen.observe($('#explorers'));
