@@ -15,7 +15,7 @@
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:italic;font-weight:200 800;font-display:swap;src:url(assets/fonts/atkinson-hyperlegible-next-italic-200-800.woff2) format("woff2")}
 @font-face{font-family:"Slide Math";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/slide-math-normal-400.woff2) format("woff2")}
 @font-face{font-family:"Slide Math";font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/slide-math-normal-700.woff2) format("woff2")}
-/* VOICE   a classic ML project page: masthead, teaser, TL;DR, three insights, one result, citation; the paper does the rest
+/* VOICE   a classic ML project page: masthead, teaser, TL;DR, four insights, one result, citation; the paper does the rest
    IDEA    the talk deck's colour code carried onto the page: amber = Plan2Explore, magenta = earlier steps, blue = CIG
    PICTURE three reward-free explorers in AntMaze, side by side: what each observes, and its training occupancy
    COLOUR  white paper and ink; one colour per conditioning context, the same as in the talk and the poster
@@ -27,7 +27,7 @@
 --ink:light-dark(#141a22,#e9edf2);--ink-2:light-dark(#47515f,#b4bdc9);--ink-3:light-dark(#6c7785,#8b96a4);
 --life:light-dark(#de8f05,#e49839);--life-ink:light-dark(#9b5f0f,#f2c17f);--life-tint:light-dark(#fbeedd,#392715);
 --epi:light-dark(#b23a8a,#d468ae);--epi-ink:light-dark(#942e72,#eda2d1);--epi-tint:light-dark(#f6e4ef,#341a2c);
---cig:light-dark(#0070f0,#4c9bff);--cig-ink:light-dark(#005ac4,#89bfff);--cig-tint:light-dark(#e6f0ff,#132848);
+--cig:light-dark(#0070f0,#4c9bff);--cig-off:color-mix(in srgb,var(--cig) 25%,transparent);--cig-ink:light-dark(#005ac4,#89bfff);--cig-tint:light-dark(#e6f0ff,#132848);
 --unread:light-dark(#dfe4ea,#2c343f);--floor:light-dark(#c6ced7,#4a5462);
 --display:"Newsreader","Slide Math","Iowan Old Style","Palatino Linotype",Georgia,serif;
 --body:"Atkinson Hyperlegible Next","Slide Math",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -105,15 +105,21 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;text-align:center;margin:0 a
 .strip img{width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover}
 .strip li::after{content:"";height:5px;border-radius:3px;background:var(--ink-3);order:2}
 .strip li.still::after{background:var(--life)}
-.strip span{order:3;font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip li::before{content:"";height:5px;border-radius:3px;background:var(--ink-3);order:3;margin-top:-2px}
+.strip li.still::before{background:linear-gradient(90deg,var(--cig) 0 var(--r,0%),var(--cig-off) 0)}
 /* insight 2: the reward and the toy */
 .eqwrap{display:flex;overflow-x:auto;padding:6px 2px 10px;margin:26px 0 6px}
+.eqwrap+.lede{margin-top:20px}.eqwrap+.eqwrap{margin-top:4px}
+.eqrow.wrap{flex-wrap:wrap;justify-content:center;row-gap:14px}
+.eqrow>.grp{flex-direction:row;align-items:flex-start}.eqrow .grp>span{display:flex;flex-direction:column;align-items:center}
+.eqrow .w2{min-width:2.2em}
+@media(min-width:1081px){.eqwrap.bleed{margin-left:-130px;margin-right:-130px}}
 .eqrow{margin:auto;display:flex;align-items:flex-start;font-size:23px;line-height:1;white-space:nowrap}
 .eqrow>span{flex:none;display:flex;flex-direction:column;align-items:center}
 .eqrow .f{height:2.7em;display:flex;align-items:center}
 .eqrow .br{align-self:stretch;height:10px;margin:0 3px;border:2px solid currentColor;border-top:0;border-radius:0 0 9px 9px}
 .eqrow small{font:700 14px/1.25 var(--body);margin-top:7px;width:0;display:flex;justify-content:center;white-space:nowrap}
-.eqrow .life,.eqrow .life .f{color:var(--life-ink)}.eqrow .epi,.eqrow .epi .f{color:var(--epi-ink)}.eqrow .gray,.eqrow .gray .f{color:var(--ink-3)}
+.eqrow .life,.eqrow .life .f{color:var(--life-ink)}.eqrow .cig,.eqrow .cig .f{color:var(--cig-ink)}.eqrow .epi,.eqrow .epi .f{color:var(--epi-ink)}.eqrow .gray,.eqrow .gray .f{color:var(--ink-3)}
 .toy{border-radius:18px;background:var(--plate);padding:clamp(18px,2.6vw,30px)}
 .toy-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:16px}
 .toy-head h3{font-size:22px}
@@ -209,7 +215,7 @@ body{font-size:16px}
   <p class="authors"><span>Tim Joseph<sup>1</sup></span><span>Marcus Fechner<sup>2</sup></span><span>Philipp Stegmaier<sup>2</sup></span><span>Karam Daaboul<sup>1</sup></span><span>J. Marius Zöllner<sup>2</sup></span></p>
   <p class="affil"><span><sup>1</sup>FZI Research Center for Information Technology</span><span><sup>2</sup>Karlsruhe Institute of Technology (KIT)</span></p>
   <div class="actions">
-    <a class="btn solid" href="https://arxiv.org/abs/2605.20878"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Paper</a>
+    <a class="btn solid" href="https://openreview.net/forum?id=sDCGZbVL6d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Paper</a>
     <a class="btn" href="https://openreview.net/pdf?id=sDCGZbVL6d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</a>
     <a class="btn" href="#neurips"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Poster</a>
     <a class="btn" href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>BibTeX</a>
@@ -233,14 +239,13 @@ body{font-size:16px}
         <div class="panes"><div class="pane"><video muted playsinline preload="auto" aria-label="CIG: what the ant observes, one rollout per checkpoint"></video><span class="tag">observation</span></div><div class="pane"><canvas width="512" height="512" role="img" aria-label="CIG: occupancy, where in the maze training has been"></canvas><span class="tag">occupancy</span></div></div>
       </figure>
     </div>
-    <p class="figcap">Visual AntMaze, 2.5M steps without any task reward. Same world model, same ensemble: only the exploration reward differs.</p>
   </div>
 </section>
 
 <section class="tldr" aria-labelledby="tldr-h">
   <div class="col">
     <span class="label" id="tldr-h">TL;DR</span>
-    <p>Model-based explorers reward every imagined step for how uncertain the world model is about it, and add the rewards up. That rewards the same uncertainty again and again, so the agent learns to find one uncertain spot and stay there. <b class="cig">CIG</b> derives the reward from the information gain of the whole imagined rollout instead: each step is rewarded only for what it adds to the steps before it.</p>
+    <p>Intrinsic rewards for exploration, such as RND, ICM and Plan2Explore, measure novelty against what the agent has already experienced, but not against what it plans to experience next. We build on Plan2Explore, a model-based agent that trains its policy on rollouts imagined by a world model and rewards it with the disagreement of an ensemble of dynamics models. With the same ensemble, we derive <b class="cig">CIG</b>, a tractable intrinsic reward, from the information gain of past and imagined experience together. The agent then not only explores new regions of the state space, but also learns in imagination to avoid collecting redundant information.</p>
   </div>
 </section>
 
@@ -251,27 +256,67 @@ body{font-size:16px}
     <p class="lede"><b class="life">Plan2Explore</b> scores each step of an imagined rollout by the disagreement of an ensemble of dynamics models, independently of the other steps. A plan that returns to the most uncertain transition at every step collects the full bonus every time. The result: the agent walks to the edge of what it knows, and stops there.</p>
   </div>
   <div class="wfig">
-    <div class="strip-key"><span class="key"><i style="background:var(--ink-3)"></i>walking to the frontier</span><span class="key"><i style="background:var(--life)"></i>standing still, still fully rewarded</span></div>
-    <ol class="strip" aria-label="Nine observations from one Plan2Explore episode in AntMaze">
-      <li><img src="assets/img/p2e-stall-0000.jpg" alt="Step 0: the ant starts." loading="lazy"><span>step 0</span></li>
-      <li><img src="assets/img/p2e-stall-0060.jpg" alt="Step 60: walking." loading="lazy"><span>60</span></li>
-      <li><img src="assets/img/p2e-stall-0120.jpg" alt="Step 120: reaching a wall." loading="lazy"><span>120</span></li>
-      <li class="still"><img src="assets/img/p2e-stall-0161.jpg" alt="Step 161: at the frontier, it stops." loading="lazy"><span>161</span></li>
-      <li class="still"><img src="assets/img/p2e-stall-0330.jpg" alt="Step 330: in the same place." loading="lazy"><span>330</span></li>
-      <li class="still"><img src="assets/img/p2e-stall-0500.jpg" alt="Step 500: in the same place." loading="lazy"><span>500</span></li>
-      <li class="still"><img src="assets/img/p2e-stall-0670.jpg" alt="Step 670: in the same place." loading="lazy"><span>670</span></li>
-      <li class="still"><img src="assets/img/p2e-stall-0840.jpg" alt="Step 840: in the same place." loading="lazy"><span>840</span></li>
-      <li class="still"><img src="assets/img/p2e-stall-1000.jpg" alt="Step 1000: the episode ends where it stopped." loading="lazy"><span>1000</span></li>
+    <div class="strip-key"><span class="key"><i style="background:var(--ink-3)"></i>walking to the frontier</span><span class="key"><i style="background:var(--life)"></i>Plan2Explore: standing still, still fully rewarded</span><span class="key"><i style="background:linear-gradient(90deg,var(--cig),var(--cig-off))"></i>CIG: standing still, reward fades quickly</span></div>
+    <ol class="strip" aria-label="Nine observations from one Plan2Explore episode in AntMaze. Under each, two bars: Plan2Explore keeps rewarding the ant after it stops at the frontier; CIG rewards the first step there, then quickly less.">
+      <li><img src="assets/img/p2e-stall-0000.jpg" alt="Step 0: the ant starts." loading="lazy"></li>
+      <li><img src="assets/img/p2e-stall-0060.jpg" alt="Step 60: walking." loading="lazy"></li>
+      <li><img src="assets/img/p2e-stall-0120.jpg" alt="Step 120: reaching a wall." loading="lazy"></li>
+      <li class="still" style="--r:100%"><img src="assets/img/p2e-stall-0161.jpg" alt="Step 161: at the frontier, it stops." loading="lazy"></li>
+      <li class="still" style="--r:35%"><img src="assets/img/p2e-stall-0330.jpg" alt="Step 330: in the same place." loading="lazy"></li>
+      <li class="still" style="--r:15%"><img src="assets/img/p2e-stall-0500.jpg" alt="Step 500: in the same place." loading="lazy"></li>
+      <li class="still" style="--r:8%"><img src="assets/img/p2e-stall-0670.jpg" alt="Step 670: in the same place." loading="lazy"></li>
+      <li class="still" style="--r:5%"><img src="assets/img/p2e-stall-0840.jpg" alt="Step 840: in the same place." loading="lazy"></li>
+      <li class="still" style="--r:3%"><img src="assets/img/p2e-stall-1000.jpg" alt="Step 1000: the episode ends where it stopped." loading="lazy"></li>
     </ol>
-    <p class="figcap" style="text-align:center">One Plan2Explore episode in AntMaze, as the ant observes it: at the frontier after 160 steps, then still for the remaining 840.</p>
   </div>
 </section>
 
 <section aria-labelledby="i2">
   <div class="col">
     <span class="label">Insight 2</span>
-    <h2 id="i2">Reward each step only for what it adds to the rollout</h2>
-    <p class="lede">Starting from the information gain of the whole rollout, we derive a per-step reward that keeps Plan2Explore’s signal and subtracts what the earlier imagined steps already explain. It is a drop-in replacement: the same ensemble and training, no new hyperparameters.</p>
+    <h2 id="i2">The rollout’s information gain becomes a log-determinant</h2>
+    <p class="lede">Plan2Explore’s disagreement approximates a per-step information gain: how much a single imagined transition would reveal about \(w\), the parameters of the dynamics model, given the data \(\mathcal{D}\) collected so far. What we actually want is the information gain of the whole imagined rollout \(\tau\). By the chain rule it is also a sum over steps, but each step is conditioned on the steps before it.</p>
+    <div class="eqwrap bleed"><div class="eqrow wrap">
+      <span class="life"><span class="f">\(\textstyle\sum_{t=1}^{T} I(w;\, s_t \mid s_{t-1}, a_{t-1},\, \mathcal{D})\)</span><span class="br"></span><small>per-step information gain</small></span>
+      <span class="grp"><span><span class="f">\(\;\;\ge\;\;\)</span></span><span class="cig"><span class="f">\(\textstyle\sum_{t=1}^{T} I(w;\, s_t \mid s_{<t}, a_{<t},\, \mathcal{D})\)</span><span class="br"></span><small>trajectory information gain</small></span></span>
+      <span><span class="f">\(\;\;=\;\; I(w;\, \tau \mid \mathcal{D})\)</span></span>
+    </div></div>
+    <p class="lede">The trajectory information gain cannot be computed exactly. Under a few assumptions, maximising it reduces to maximising the entropy of a Gaussian over trajectories, and that means maximising the log-determinant of its covariance \(\Sigma\). We fit the Gaussian to the ensemble: each member predicts one step ahead from every state of the imagined rollout, which gives one trajectory per member, and their covariance is the members’ disagreement \(C\) plus fixed noise.</p>
+    <div class="eqwrap bleed"><div class="eqrow wrap">
+      <span><span class="f">\(\operatorname{arg\,max}_{\pi}\, I(w;\, \tau \mid \mathcal{D})\)</span></span>
+      <span class="grp"><span><span class="f">\(\;\;\approx\;\;\operatorname{arg\,max}_{\pi}\,\)</span></span><span><span class="f">\(H\big(\mathcal{N}(\,\cdot\,, \Sigma)\big)\)</span><small>Gaussian entropy</small></span></span>
+      <span class="grp"><span><span class="f">\(\;\;=\;\;\operatorname{arg\,max}_{\pi}\,\)</span></span><span><span class="f">\(\log\det\Sigma\)</span><small>log-determinant</small></span></span>
+    </div></div>
+    <div class="eqwrap"><div class="eqrow">
+      <span><span class="f">\(\Sigma\;=\;\)</span></span>
+      <span class="life w2"><span class="f">\(C\)</span><span class="br"></span><small>disagreement</small></span>
+      <span><span class="f">\(\;\;+\;\;\)</span></span>
+      <span class="gray w2"><span class="f">\(\sigma^2 I\)</span><span class="br"></span><small>noise</small></span>
+    </div></div>
+  </div>
+</section>
+
+<section aria-labelledby="i3">
+  <div class="col">
+    <span class="label">Insight 3</span>
+    <h2 id="i3">Five ensemble members disagree in only four directions</h2>
+    <p class="lede">Taken literally, \(\Sigma\) is the full covariance of the ensemble’s predictions: for 15 imagined steps of 200 latent dimensions, a 3,000 × 3,000 matrix, estimated from just five samples, one per ensemble member. Five samples span at most four directions, and the first step fills all four. Plan2Explore does not have this problem because it treats the 200 latent dimensions as samples too: it needs only one number per step, the disagreement summed over dimensions, and estimates it from 1,000 samples, five members times 200 dimensions. But it sees each step alone. CIG pools the latent dimensions in the same way, taking the trace of every block of the covariance: a 15 × 15 matrix from the same 1,000 samples, so it can be estimated and still sees how the steps relate.</p>
+  </div>
+  <div class="wfig" style="max-width:860px">
+    <div class="readings" role="img" aria-label="The rollout covariance for three steps, read three ways. Full Gaussian: every entry, 5 samples for a 3,000 by 3,000 matrix, only 4 directions. Plan2Explore: the diagonal of each diagonal block, 1,000 samples for 15 numbers, every step its own direction. CIG: the diagonal of every block, 1,000 samples for a 15 by 15 matrix, up to 15 directions with repeats sharing one.">
+      <figure class="reading"><span data-ico="full"></span><b>Full Gaussian</b><span>5 samples for a 3,000 × 3,000 matrix</span><em class="v">only 4 directions, all used by step 1</em></figure>
+      <figure class="reading p2e"><span data-ico="p2e"></span><b class="life">Plan2Explore</b><span>1,000 samples for 15 numbers</span><em class="v">every step its own direction, even a repeat</em></figure>
+      <figure class="reading cig"><span data-ico="cig"></span><b class="cig">CIG</b><span>1,000 samples for a 15 × 15 matrix</span><em class="v">up to 15 directions, but repeats share one</em></figure>
+    </div>
+    <p class="figcap" style="text-align:center">The covariance of a rollout, three steps of four dimensions shown; lit cells are what each objective estimates. Samples for five ensemble members, 15 steps and 200 latent dimensions.</p>
+  </div>
+</section>
+
+<section aria-labelledby="i4">
+  <div class="col">
+    <span class="label">Insight 4</span>
+    <h2 id="i4">Reward each step only for what it adds to the rollout</h2>
+    <p class="lede">Broken down step by step, CIG’s information gain gives each step a reward that keeps Plan2Explore’s signal and subtracts what the earlier imagined steps already explain. It is a drop-in replacement: the same ensemble and training, no new hyperparameters.</p>
     <div class="eqwrap"><div class="eqrow">
       <span><span class="f">\(\class{cig}{r_t} \;=\; \log\Big(\,\)</span></span>
       <span class="life"><span class="f">\(K_{tt}\)</span><span class="br"></span><small>disagreement</small></span>
@@ -300,32 +345,16 @@ body{font-size:16px}
   </div>
 </section>
 
-<section aria-labelledby="i3">
-  <div class="col">
-    <span class="label">Insight 3</span>
-    <h2 id="i3">Five ensemble members disagree in only four directions</h2>
-    <p class="lede">Taken literally, the rollout’s information gain needs the full covariance of the ensemble’s predictions: for 15 imagined steps of 200 latent dimensions, a 3,000 × 3,000 matrix, estimated from just five samples, one per ensemble member. Five samples span at most four directions, and the first step fills all four; trained on this objective, the ant never leaves its starting area. Plan2Explore can be estimated but sees each step alone. CIG takes the trace of every block of the covariance: it can be estimated and still sees how the steps relate.</p>
-  </div>
-  <div class="wfig" style="max-width:860px">
-    <div class="readings" role="img" aria-label="The rollout covariance for three steps, read three ways. Full Gaussian: every entry, 5 samples for a 3,000 by 3,000 matrix, only 4 directions. Plan2Explore: the diagonal of each diagonal block, 1,000 samples for 15 numbers, every step its own direction. CIG: the diagonal of every block, 1,000 samples for a 15 by 15 matrix, up to 15 directions with repeats sharing one.">
-      <figure class="reading"><span data-ico="full"></span><b>Full Gaussian</b><span>5 samples for a 3,000 × 3,000 matrix</span><em class="v">only 4 directions, all used by step 1</em></figure>
-      <figure class="reading p2e"><span data-ico="p2e"></span><b class="life">Plan2Explore</b><span>1,000 samples for 15 numbers</span><em class="v">every step its own direction, even a repeat</em></figure>
-      <figure class="reading cig"><span data-ico="cig"></span><b class="cig">CIG</b><span>1,000 samples for a 15 × 15 matrix</span><em class="v">up to 15 directions, but repeats share one</em></figure>
-    </div>
-    <p class="figcap" style="text-align:center">The covariance of a rollout, three steps of four dimensions shown; lit cells are what each objective estimates. Samples for five ensemble members, 15 steps and 200 latent dimensions.</p>
-  </div>
-</section>
-
 <section aria-labelledby="res">
   <div class="col">
     <span class="label">Results</span>
     <h2 id="res">Across all twelve tasks, CIG has the highest aggregate score</h2>
-    <p class="lede">Twelve reward-free tasks from MiniGrid and OGBench, discrete and continuous control, with and without a noisy-TV distractor, against six baselines. Every baseline is strong somewhere and fails somewhere else.</p>
+    <p class="lede">Twelve reward-free tasks from MiniGrid and OGBench, discrete and continuous control, with and without a noisy-TV distractor, against six baselines.</p>
   </div>
   <div class="wfig">
     <div class="paperfig"><img src="assets/img/res-aggregate.svg" width="975" height="198" alt="Median, IQM and mean of the normalised exploration score for CIG and six baselines over twelve tasks, and the probability that CIG beats each baseline. CIG is highest on all three."></div>
     <p class="figcap" style="text-align:center">Aggregate over all twelve tasks, and the probability that CIG beats each baseline.</p>
-    <div class="more"><a class="btn solid" href="https://arxiv.org/abs/2605.20878">Derivation, ablations and per-task results in the paper</a></div>
+    <div class="more"><a class="btn solid" href="https://openreview.net/forum?id=sDCGZbVL6d">Paper</a></div>
   </div>
 </section>
 
